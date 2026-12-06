@@ -1,0 +1,601 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A client-grouped evaluation of a model and a transparent rule for ranking content at risk of search-impression decline.">
+  <title>Can a model improve the ranking of search decline risk? | Carli Tamba</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172a3a;
+      --muted: #526579;
+      --line: #d7e0e8;
+      --paper: #fff;
+      --canvas: #f2f6f8;
+      --blue: #176b87;
+      --blue-light: #dceff4;
+      --orange: #bc5b24;
+      --orange-light: #f7e9df;
+      --green: #2b6b57;
+      --max: 1120px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--canvas);
+      color: var(--ink);
+      font: 16px/1.65 Georgia, "Times New Roman", serif;
+    }
+    a { color: #075e7b; text-underline-offset: .16em; }
+    a:hover { color: #a44c1f; }
+    :focus-visible { outline: 3px solid #d78342; outline-offset: 3px; }
+    .masthead {
+      border-bottom: 1px solid var(--line);
+      background: var(--paper);
+    }
+    .masthead-inner, .layout {
+      width: min(calc(100% - 40px), var(--max));
+      margin-inline: auto;
+    }
+    .masthead-inner { padding: 18px 0 16px; }
+    .eyebrow, .kicker, .caption-label, .meta-label {
+      color: var(--muted);
+      font: 700 .73rem/1.4 Arial, sans-serif;
+      letter-spacing: .11em;
+      text-transform: uppercase;
+    }
+    .masthead .eyebrow { margin: 0; }
+    .layout {
+      display: grid;
+      grid-template-columns: 205px minmax(0, 1fr);
+      gap: 42px;
+      align-items: start;
+      padding: 38px 0 80px;
+    }
+    .toc {
+      position: sticky;
+      top: 24px;
+      padding: 18px 15px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: var(--paper);
+      font: .84rem/1.5 Arial, sans-serif;
+    }
+    .toc strong { display: block; margin-bottom: 9px; }
+    .toc ol { margin: 0; padding-left: 20px; }
+    .toc li { margin: 7px 0; }
+    .toc a { text-decoration: none; }
+    main {
+      min-width: 0;
+      padding: clamp(24px, 5vw, 58px);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--paper);
+      box-shadow: 0 8px 26px rgb(23 42 58 / 5%);
+    }
+    .kicker { margin: 0 0 12px; color: var(--blue); }
+    h1, h2, h3 {
+      color: #12283a;
+      line-height: 1.18;
+      text-wrap: balance;
+    }
+    h1 { max-width: 760px; margin: 0; font-size: clamp(2.1rem, 5vw, 3.45rem); }
+    h2 { margin: 0 0 17px; font-size: clamp(1.55rem, 3vw, 2rem); }
+    h3 { margin: 28px 0 10px; font-size: 1.2rem; }
+    p { margin: 0 0 16px; }
+    .byline {
+      margin: 16px 0 28px;
+      color: var(--muted);
+      font: .94rem/1.5 Arial, sans-serif;
+    }
+    .abstract {
+      margin: 0 0 30px;
+      padding: 21px 24px;
+      border-left: 4px solid var(--blue);
+      background: #f2f8fa;
+    }
+    .abstract .caption-label { display: block; margin-bottom: 8px; color: var(--blue); }
+    .abstract p { margin: 0; }
+    .abstract span { display: inline; }
+    .abstract span + span::before { content: " "; }
+    .quick-facts {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 25px 0 38px;
+      font-family: Arial, sans-serif;
+    }
+    .fact {
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #fbfcfd;
+    }
+    .fact strong { display: block; font-size: 1.2rem; }
+    .fact span { color: var(--muted); font-size: .79rem; }
+    section { scroll-margin-top: 20px; margin-top: 52px; }
+    section:first-of-type { margin-top: 0; }
+    .section-lead { color: var(--muted); font-size: 1.06rem; }
+    .callout {
+      margin: 21px 0;
+      padding: 16px 19px;
+      border: 1px solid #e8cdbb;
+      border-radius: 7px;
+      background: #fff9f5;
+    }
+    .callout strong { color: #793a1e; }
+    .table-wrap { width: 100%; overflow-x: auto; margin: 19px 0 24px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font: .9rem/1.48 Arial, sans-serif;
+    }
+    caption {
+      padding: 0 0 9px;
+      color: var(--muted);
+      font: .82rem/1.4 Arial, sans-serif;
+      text-align: left;
+    }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { background: #f0f5f7; font-weight: 700; }
+    tbody tr:last-child td { border-bottom: 0; }
+    .metric { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    figure {
+      margin: 26px 0;
+      padding: 17px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+    }
+    figure svg { display: block; width: 100%; height: auto; }
+    figure img { display: block; max-width: 100%; height: auto; }
+    figcaption { margin-top: 12px; color: var(--muted); font-size: .9rem; }
+    figcaption strong { color: var(--ink); }
+    .chart-label { font: 14px Arial, sans-serif; fill: var(--ink); }
+    .chart-small { font: 12px Arial, sans-serif; fill: var(--muted); }
+    .chart-title { font: 700 15px Arial, sans-serif; fill: var(--ink); }
+    .bar-baseline { fill: var(--orange); }
+    .bar-model { fill: var(--blue); }
+    .bar-hybrid { fill: var(--green); }
+    .bar-hybrid { fill: var(--green); }
+    .bar-guide { stroke: #cbd6de; stroke-width: 1; }
+    .bar-base-line { stroke: var(--orange); stroke-width: 2; stroke-dasharray: 6 5; }
+    .note { color: var(--muted); font-size: .91rem; }
+    .ranked { padding-left: 1.5rem; }
+    .ranked li { margin: 0 0 16px; padding-left: 4px; }
+    .ranked strong { color: #143b50; }
+    .credit {
+      margin-top: 30px;
+      padding: 22px;
+      border-radius: 8px;
+      background: #edf5f2;
+      text-align: center;
+    }
+    .credit p { margin: 0; }
+    footer {
+      margin-top: 34px;
+      padding-top: 20px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font: .84rem/1.55 Arial, sans-serif;
+    }
+    code {
+      padding: .08em .28em;
+      border-radius: 3px;
+      background: #f1f4f6;
+      font: .88em/1.4 "Cascadia Code", Consolas, monospace;
+    }
+    @media (max-width: 790px) {
+      .layout { grid-template-columns: 1fr; gap: 16px; padding-top: 18px; }
+      .toc { position: static; }
+      .toc ol { columns: 2; }
+      main { padding: 25px 20px; }
+      .quick-facts { grid-template-columns: 1fr; }
+    }
+    @media print {
+      body { background: #fff; }
+      .masthead, .toc { display: none; }
+      .layout { display: block; width: 100%; padding: 0; }
+      main { padding: 0; border: 0; box-shadow: none; }
+      section, figure, table { break-inside: avoid; }
+      a { color: inherit; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <p class="eyebrow">FlyRank ML Internship · Applied Search Intelligence</p>
+    </div>
+  </header>
+  <div class="layout">
+    <nav class="toc" aria-label="Paper contents">
+      <strong>In this paper</strong>
+      <ol>
+        <li><a href="#introduction">Introduction</a></li>
+        <li><a href="#data">Data</a></li>
+        <li><a href="#methodology">Methodology</a></li>
+        <li><a href="#results">Results</a></li>
+        <li><a href="#limitations">Limitations</a></li>
+        <li><a href="#recommendations">Recommendations</a></li>
+        <li><a href="#reproducibility">Reproducibility</a></li>
+        <li><a href="#acknowledgments">Acknowledgments</a></li>
+      </ol>
+    </nav>
+    <main>
+      <header>
+        <p class="kicker">Research paper · Search visibility triage</p>
+        <h1>Can a model improve the ranking of content at risk of search decline?</h1>
+        <p class="byline">Carli Tamba · Capstone research · December 2026</p>
+        <div class="abstract" aria-labelledby="abstract-title">
+          <span class="caption-label" id="abstract-title">Abstract</span>
+          <p>
+            <span>We asked whether a learned model can rank content items whose search impressions will fall sharply in the next 30 days better than a transparent rule.</span>
+            <span>We used the FlyRank internship warehouse build v20260703, whose daily performance table contains 78,835,655 rows, and constructed a filtered monthly modeling panel of 45,019 eligible client-content-month observations from daily performance and content metadata.</span>
+            <span>We defined a decline as a greater-than-20% drop in next-month Google Search Console impressions and compared XGBoost with a hand-built visibility, age, position, and click-through-rate rule using nested client-grouped five-fold validation.</span>
+            <span>On the W05 single grouped holdout, XGBoost had the highest P@20 among the tested methods (0.85 versus 0.65 for the baseline), motivating its selection as the learned component, although five-fold means favored the baseline (0.69 versus 0.59).</span>
+            <span>W07 blended 70% XGBoost risk with 30% hand-set rule signals: five-fold mean recall, PR-AUC, and AP rose to 0.852, 0.572, and 0.572 from 0.580, 0.547, and 0.547 for XGBoost alone, while holdout recall, PR-AUC, and AP also rose; however, holdout P@20 fell from 0.85 to 0.70 and specificity fell from 0.057 to 0.010, supporting a broader-recall candidate rather than universal robustness or causal impact.</span>
+          </p>
+        </div>
+        <div class="quick-facts" aria-label="Study facts">
+          <div class="fact"><strong>45,019</strong><span>eligible page-month rows used for modeling</span></div>
+          <div class="fact"><strong>19</strong><span>client groups represented in the modeling panel</span></div>
+          <div class="fact"><strong>5-fold</strong><span>outer validation grouped by client</span></div>
+        </div>
+      </header>
+
+      <section id="introduction">
+        <p class="kicker">01 · Decision context</p>
+        <h2>Introduction / Problem statement</h2>
+        <p class="section-lead">Content teams have more pages to inspect than review time. The practical question is not “what will Google do?” but “which pages are worth checking first, using observed signals?”</p>
+        <p>This study asks whether a learned score can improve that triage over a simple, auditable rule. The unit is a client-content-month observation; the action is a human review of a ranked queue. A false positive spends editorial time, while a false negative may leave a declining page unnoticed. Either cost is a reason to keep the system advisory rather than automatic.</p>
+        <p>The prediction target is a defined proxy for search decline, not a measure of content quality, business value, or the causal effect of an edit. The analysis therefore evaluates ranking usefulness against the observed proxy and reports where the evidence is unstable.</p>
+      </section>
+
+      <section id="data">
+        <p class="kicker">02 · Source and selection</p>
+        <h2>Data</h2>
+        <p>The analysis used the gated <code>FlyRank/internship-warehouse</code> release (build <code>v20260703</code>). The data-contract notebook queried the daily fact table from January 27, 2025 through June 30, 2026 (520 distinct report dates); its observed fact-table count was 78,835,655 rows, 70 clients with recorded performance, and 427,292 content IDs with performance observations.</p>
+        <div class="table-wrap">
+          <table>
+            <caption>Tables, grain, and role in the analysis</caption>
+            <thead><tr><th>Table</th><th>Grain / observed size</th><th>Use</th></tr></thead>
+            <tbody>
+              <tr><td><code>fact_content_daily_performance</code></td><td>Report date × client × content; 78,835,655 rows in the notebook query</td><td>Daily GSC and GA4 performance, availability flags, and aggregation into monthly windows.</td></tr>
+              <tr><td><code>dim_content</code></td><td>One record per content item; 519,606 rows in the release</td><td>Creation date, content type, and available content metadata.</td></tr>
+              <tr><td><code>fact_content_query_90d</code>, <code>dim_clients</code></td><td>Release tables not used in the final model</td><td>Query-level features and client descriptors were outside this page-level monthly analysis.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>After removing partial edge months and requiring the historical windows and next-month outcome needed to define the label, the modeling notebook reported 45,019 eligible client-content-month rows. The reported evaluation queue covered June 2025–May 2026; it contained 6,316 unique content IDs across four held-out client groups. The larger daily-table count describes the release source, not the number of examples used to train or evaluate a model.</p>
+        <p>Features summarize the current 30-day period and up to two prior 30-day periods; the label uses the following 30-day period. Rows without the two-month lag or future outcome could not be labeled and were omitted. Availability indicators were retained so unavailable measurements are not interpreted as evidence of zero activity. The notebook’s cohort is a selected complete-history panel, not a random sample of all content.</p>
+        <p>Client and content IDs were used only for joins, grouping, or evaluation and were never model features. The analysis did not use page titles, domains, URLs, raw search queries, or query hashes. The 90-day query table was not used. No row-level records or pseudonymous IDs are reproduced here.</p>
+      </section>
+
+      <section id="methodology">
+        <p class="kicker">03 · Target, features, validation</p>
+        <h2>Methodology</h2>
+        <h3>Assumption and label</h3>
+        <p>For a given client-content-month, the target is 1 when next-month GSC impressions are more than 20% below current-month impressions, and 0 otherwise: <code>(future_impressions − current_impressions) / current_impressions &lt; −0.20</code>. This operational label measures a relative change in impressions; it does not establish a meaningful loss for every page, especially when starting volume is small.</p>
+        <h3>Signals and baseline</h3>
+        <p>The modeling notebook selected 56 predictors from current and lagged GSC/GA4 counts and positions, derived CTR/engagement/scroll measures, availability flags, age, content-type and metadata fields, and discretized signal tiers. Numeric infinities were treated as missing and categorical columns were handled as categories by XGBoost. Search volume, competition, CPC, backlinks, word count, and related metadata came from the content dimension; the notebook notes that their availability at the exact prediction time was not independently verified.</p>
+        <p>The baseline is a hand-set rule, not a fitted model: require at least 500 current-period impressions; add risk points for content older than 180 days and positions worse than 10 (more points beyond position 20); add CTR points below 0.3%; then multiply visibility, risk points, CTR points, and <code>log10(impressions)</code>. Thresholds were kept interpretable and are not claimed to be optimal.</p>
+        <h3>Models and validation</h3>
+        <p>Logistic regression, random forest, and XGBoost were compared. The primary design was nested validation: five outer <code>GroupKFold</code> folds grouped by client, with four inner grouped folds used for hyperparameter selection by Average Precision (AP). The random seed was 42. Each baseline and model was scored on the same outer-fold test rows. The full selected XGBoost configuration and metric calculations are in the linked Week 5 notebook.</p>
+        <p><strong>Why retain XGBoost?</strong> In the W05 single grouped holdout, it achieved the highest Precision@20 among the three candidate models (0.85; random forest 0.70 and logistic regression 0.65) and exceeded the baseline's 0.65 at that cutoff. Its nested-CV AP also varied least among the candidate models (standard deviation 0.145). This supports selecting XGBoost as the learned ranking component for W07, not claiming it is universally better: W05's five-fold averages favor the baseline, and the holdout parameters were selected using Precision@10 on that split.</p>
+        <h3>Leakage and split checks</h3>
+        <p>The target and client group were dropped from the feature matrix; content IDs, month labels, and all <code>*_future_30d</code> outcome-window fields were excluded from predictors. A deliberately leaky test that added future impressions produced AP 0.993, a warning that outcome-window data can create implausibly strong results. A separate random-row split raised XGBoost AP to 0.798 from 0.564 under a grouped holdout; this large gap is consistent with client/page and time structure leaking across random folds, so the grouped design is the relevant estimate for unseen-client use.</p>
+        <div class="callout"><strong>Residual risk:</strong> grouped-by-client is not time-aware. Training data can include other clients’ observations from the same or later months than the held-out client. This validation tests transfer to unseen client groups within the observed period, not forecasting performance in a future period.</div>
+      </section>
+
+      <section id="results">
+        <p class="kicker">04 · Measured comparisons</p>
+        <h2>Results</h2>
+        <p class="section-lead">In nested five-fold client-grouped validation, the transparent rule slightly led the learned models on mean AP and Precision@20 across the same outer-fold test rows.</p>
+        <div class="table-wrap">
+          <table>
+            <caption>Nested five-fold GroupKFold results; mean ± standard deviation across outer folds. Higher is better.</caption>
+            <thead><tr><th>Method</th><th>ROC-AUC</th><th>Average Precision</th><th>Precision@20</th><th>Precision@50</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Transparent baseline rule</th><td class="metric">0.603 ± 0.034</td><td class="metric">0.552 ± 0.186</td><td class="metric">0.69</td><td class="metric">0.69</td></tr>
+              <tr><th scope="row">Logistic regression</th><td class="metric">0.576 ± 0.058</td><td class="metric">0.540 ± 0.170</td><td class="metric">0.68</td><td class="metric">0.64</td></tr>
+              <tr><th scope="row">Random forest</th><td class="metric">0.596 ± 0.120</td><td class="metric">0.551 ± 0.217</td><td class="metric">0.61</td><td class="metric">0.62</td></tr>
+              <tr><th scope="row">XGBoost</th><td class="metric">0.598 ± 0.071</td><td class="metric">0.545 ± 0.145</td><td class="metric">0.59</td><td class="metric">0.58</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <figure aria-labelledby="cv-chart-caption">
+          <svg viewBox="0 0 760 280" role="img" aria-labelledby="cv-title cv-desc">
+            <title id="cv-title">Baseline rule compared with XGBoost in grouped cross-validation</title>
+            <desc id="cv-desc">The baseline rule has mean Average Precision 0.552 and Precision at 20 of 0.69. XGBoost has 0.545 and 0.59 respectively. Bars are scaled from zero to one.</desc>
+            <text x="12" y="27" class="chart-title">Mean score across the same five client-grouped test folds</text>
+            <text x="190" y="62" class="chart-small">0</text><text x="440" y="62" class="chart-small">0.5</text><text x="690" y="62" class="chart-small">1.0</text>
+            <line x1="200" y1="70" x2="700" y2="70" class="bar-guide"/>
+            <line x1="450" y1="70" x2="450" y2="238" class="bar-guide"/>
+            <line x1="700" y1="70" x2="700" y2="238" class="bar-guide"/>
+            <text x="12" y="105" class="chart-label">Rule · AP</text>
+            <rect x="200" y="84" width="276" height="27" rx="4" class="bar-baseline"/>
+            <text x="485" y="103" class="chart-label">0.552 ± 0.186</text>
+            <text x="12" y="143" class="chart-label">XGBoost · AP</text>
+            <rect x="200" y="122" width="272.5" height="27" rx="4" class="bar-model"/>
+            <text x="482" y="141" class="chart-label">0.545 ± 0.145</text>
+            <text x="12" y="190" class="chart-label">Rule · P@20</text>
+            <rect x="200" y="169" width="345" height="27" rx="4" class="bar-baseline"/>
+            <text x="555" y="188" class="chart-label">0.69</text>
+            <text x="12" y="228" class="chart-label">XGBoost · P@20</text>
+            <rect x="200" y="207" width="295" height="27" rx="4" class="bar-model"/>
+            <text x="505" y="226" class="chart-label">0.59</text>
+            <rect x="520" y="253" width="12" height="12" rx="2" class="bar-baseline"/>
+            <text x="539" y="264" class="chart-small">Transparent rule</text>
+            <rect x="655" y="253" width="12" height="12" rx="2" class="bar-model"/>
+            <text x="674" y="264" class="chart-small">XGBoost</text>
+          </svg>
+          <figcaption id="cv-chart-caption"><strong>Figure 1.</strong> The rule is marginally ahead on AP and more clearly ahead at the top-20 review cutoff; the fold-to-fold AP spread is large relative to the 0.007 mean difference.</figcaption>
+        </figure>
+        <h3>W05 single grouped holdout: why XGBoost was selected</h3>
+        <div class="table-wrap">
+          <table>
+            <caption>Same W05 grouped holdout; observed decline prevalence was 43.4%. Hyperparameters were selected using Precision@10 on this split, so these results are directional and may be optimistic.</caption>
+            <thead><tr><th>Method</th><th>Average Precision</th><th>Precision</th><th>Precision@20</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Baseline rule</th><td class="metric">0.551</td><td class="metric">0.543</td><td class="metric">0.65</td></tr>
+              <tr><th scope="row">XGBoost</th><td class="metric">0.564</td><td class="metric">0.444</td><td class="metric"><strong>0.85</strong></td></tr>
+              <tr><th scope="row">Random forest</th><td class="metric">0.583</td><td class="metric">0.438</td><td class="metric">0.70</td></tr>
+              <tr><th scope="row">Logistic regression</th><td class="metric">0.557</td><td class="metric">0.434</td><td class="metric">0.65</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>This top-20 result is the practical reason XGBoost was retained in W07: it ranked more observed declines in the review-capacity-limited holdout than the other tested methods. It does not erase the opposite nested-CV result. One item changes P@20 by 0.05, and the holdout metric was part of model selection.</p>
+        <h3>W07 hybrid score: XGBoost plus explicit rule signals</h3>
+        <p>W07 did not replace XGBoost with the Week 4 rule. It blended the XGBoost risk score (70%) with an adapted 30% rule component: the average of a visibility flag (at least 500 impressions), a low-CTR point, and the within-batch percentile of average position. The adapted rule omits the Week 4 staleness and log-impression terms; its CTR code’s lower cutoffs are unreachable because the <code>CTR &lt; 0.5%</code> condition is checked first. Weights are hand-set and not tuned. The resulting score is a batch-dependent ranking value, not a calibrated probability.</p>
+        <p>For a direct top-20 comparison on the grouped holdout, the W04 baseline alone scored 0.65, XGBoost alone scored 0.85, and the W07 XGBoost-plus-adapted-rule hybrid scored 0.70. This shows the blend between the transparent rule and learned risk signal; it is not the unchanged W04 baseline formula.</p>
+        <p><strong>Why retain the combination?</strong> For a broader decline-capture objective, the five-fold mean recall was 0.852 for the hybrid versus 0.580 for XGBoost alone; mean PR-AUC was 0.572 versus 0.547, and mean AP was 0.572 versus 0.547. On the separate holdout, recall was 0.999 versus 0.983, PR-AUC 0.589 versus 0.564, and AP 0.589 versus 0.564. These results support the hybrid as a more recall-oriented candidate on the evaluated samples. They do not establish overall robustness: at the 0.5 classification threshold, holdout specificity fell from 0.057 to 0.010, and holdout P@20 fell from 0.85 to 0.70.</p>
+        <div class="table-wrap">
+          <table>
+            <caption>W07 hybrid score versus XGBoost alone. Five-fold values are unweighted means of the saved outer-fold metrics; recall uses the notebook's 0.5 classification threshold.</caption>
+            <thead><tr><th>Evaluation</th><th>Method</th><th>PR-AUC</th><th>Average Precision</th><th>Recall</th><th>ROC-AUC</th><th>Precision@20</th><th>Precision@50</th></tr></thead>
+            <tbody>
+              <tr><th rowspan="2" scope="rowgroup">Mean of 5 grouped folds</th><td>XGBoost</td><td class="metric">0.547</td><td class="metric">0.547</td><td class="metric">0.580</td><td class="metric">0.596</td><td class="metric">0.66</td><td class="metric">0.664</td></tr>
+              <tr><td>W07 hybrid final score</td><td class="metric">0.572</td><td class="metric">0.572</td><td class="metric"><strong>0.852</strong></td><td class="metric">0.628</td><td class="metric"><strong>0.71</strong></td><td class="metric">0.680</td></tr>
+              <tr><th rowspan="2" scope="rowgroup">Single grouped holdout</th><td>XGBoost</td><td class="metric">0.564</td><td class="metric">0.564</td><td class="metric">0.983</td><td class="metric">0.642</td><td class="metric"><strong>0.85</strong></td><td class="metric">0.72</td></tr>
+              <tr><td>W07 hybrid final score</td><td class="metric">0.589</td><td class="metric">0.589</td><td class="metric"><strong>0.999</strong></td><td class="metric">0.663</td><td class="metric">0.70</td><td class="metric">0.74</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <figure aria-labelledby="hybrid-chart-caption">
+          <svg viewBox="0 0 760 245" role="img" aria-labelledby="hybrid-title hybrid-desc">
+            <title id="hybrid-title">Grouped-holdout Precision at 20 for baseline, XGBoost, and hybrid</title>
+            <desc id="hybrid-desc">On the grouped holdout, the W04 baseline rule scored 0.65, XGBoost alone 0.85, and the W07 hybrid of XGBoost risk with adapted rule signals 0.70.</desc>
+            <text x="12" y="25" class="chart-title">Same grouped holdout: W04 rule vs XGBoost vs hybrid</text>
+            <text x="165" y="52" class="chart-small">0.0</text><text x="385" y="52" class="chart-small">0.5</text><text x="605" y="52" class="chart-small">1.0</text>
+            <line x1="170" y1="58" x2="620" y2="58" class="bar-guide"/>
+            <line x1="170" y1="63" x2="170" y2="218" class="bar-guide"/>
+            <line x1="395" y1="63" x2="395" y2="218" class="bar-guide"/>
+            <line x1="620" y1="63" x2="620" y2="218" class="bar-guide"/>
+            <text x="12" y="96" class="chart-label">W04 baseline rule</text>
+            <rect x="170" y="75" width="292.5" height="28" rx="4" class="bar-baseline"/>
+            <text x="470" y="95" class="chart-label">P@20 0.65</text>
+            <text x="12" y="146" class="chart-label">XGBoost alone</text>
+            <rect x="170" y="125" width="382.5" height="28" rx="4" class="bar-model"/>
+            <text x="560" y="145" class="chart-label">P@20 0.85</text>
+            <text x="12" y="196" class="chart-label">W07 hybrid</text>
+            <rect x="170" y="175" width="315" height="28" rx="4" class="bar-hybrid"/>
+            <text x="493" y="195" class="chart-label">P@20 0.70</text>
+          </svg>
+          <figcaption id="hybrid-chart-caption"><strong>Figure 3.</strong> On this grouped holdout, W07's XGBoost-plus-adapted-rule score falls between the W04 baseline and XGBoost alone at P@20. The W07 fold means and its recall, PR-AUC, and AP advantages are summarized in the table above; the holdout chart makes the top-20 trade-off explicit.</figcaption>
+        </figure>
+        <p>To show more than the top-20 cutoff, the next chart compares AP, recall, and P@20 using matched methods within each notebook's grouped-fold evaluation: W05 compares its W04 rule baseline with XGBoost, and W07 compares XGBoost alone with the hybrid. The two panels should be interpreted as separate within-week comparisons, not as one shared cross-week split.</p>
+        <figure aria-labelledby="cv-metrics-caption">
+          <svg viewBox="0 0 800 370" role="img" aria-labelledby="cv-metrics-title cv-metrics-desc">
+            <title id="cv-metrics-title">AP, recall, and Precision at 20 in paired W05 and W07 grouped-fold comparisons</title>
+            <desc id="cv-metrics-desc">W05 nested grouped five-fold means: baseline versus XGBoost, AP 0.552 versus 0.545, recall 0.453 versus 0.558, and Precision at 20 0.69 versus 0.59. W07 grouped five-fold means: XGBoost versus hybrid, AP 0.547 versus 0.572, recall 0.580 versus 0.852, and Precision at 20 0.66 versus 0.71. Recall uses a 0.5 threshold.</desc>
+            <text x="20" y="25" class="chart-title">Paired grouped-fold means: AP, recall, and top-20 precision</text>
+            <text x="35" y="55" class="chart-label">W05 · Baseline rule vs XGBoost</text>
+            <text x="425" y="55" class="chart-label">W07 · XGBoost vs hybrid</text>
+            <text x="53" y="78" class="chart-small">Baseline</text>
+            <rect x="112" y="68" width="12" height="12" rx="2" class="bar-baseline"/>
+            <text x="133" y="78" class="chart-small">XGBoost</text>
+            <rect x="189" y="68" width="12" height="12" rx="2" class="bar-model"/>
+            <text x="447" y="78" class="chart-small">XGBoost</text>
+            <rect x="503" y="68" width="12" height="12" rx="2" class="bar-model"/>
+            <text x="524" y="78" class="chart-small">W07 hybrid</text>
+            <rect x="604" y="68" width="12" height="12" rx="2" class="bar-hybrid"/>
+            <text x="48" y="112" class="chart-small">1.0</text>
+            <text x="48" y="202" class="chart-small">0.5</text>
+            <text x="48" y="292" class="chart-small">0.0</text>
+            <line x1="75" y1="100" x2="375" y2="100" class="bar-guide"/>
+            <line x1="75" y1="190" x2="375" y2="190" class="bar-guide"/>
+            <line x1="75" y1="280" x2="375" y2="280" class="bar-guide"/>
+            <line x1="420" y1="100" x2="720" y2="100" class="bar-guide"/>
+            <line x1="420" y1="190" x2="720" y2="190" class="bar-guide"/>
+            <line x1="420" y1="280" x2="720" y2="280" class="bar-guide"/>
+            <rect x="105" y="180.64" width="24" height="99.36" class="bar-baseline"/>
+            <rect x="131" y="181.90" width="24" height="98.10" class="bar-model"/>
+            <text x="102" y="174" class="chart-small">.552</text>
+            <text x="131" y="175" class="chart-small">.545</text>
+            <rect x="205" y="198.46" width="24" height="81.54" class="bar-baseline"/>
+            <rect x="231" y="179.56" width="24" height="100.44" class="bar-model"/>
+            <text x="203" y="192" class="chart-small">.453</text>
+            <text x="231" y="173" class="chart-small">.558</text>
+            <rect x="305" y="155.80" width="24" height="124.20" class="bar-baseline"/>
+            <rect x="331" y="173.80" width="24" height="106.20" class="bar-model"/>
+            <text x="303" y="149" class="chart-small">.69</text>
+            <text x="331" y="167" class="chart-small">.59</text>
+            <rect x="450" y="181.54" width="24" height="98.46" class="bar-model"/>
+            <rect x="476" y="177.04" width="24" height="102.96" class="bar-hybrid"/>
+            <text x="448" y="175" class="chart-small">.547</text>
+            <text x="476" y="171" class="chart-small">.572</text>
+            <rect x="550" y="175.60" width="24" height="104.40" class="bar-model"/>
+            <rect x="576" y="126.64" width="24" height="153.36" class="bar-hybrid"/>
+            <text x="548" y="169" class="chart-small">.580</text>
+            <text x="576" y="120" class="chart-small">.852</text>
+            <rect x="650" y="161.20" width="24" height="118.80" class="bar-model"/>
+            <rect x="676" y="152.20" width="24" height="127.80" class="bar-hybrid"/>
+            <text x="648" y="155" class="chart-small">.66</text>
+            <text x="676" y="146" class="chart-small">.71</text>
+            <text x="105" y="310" class="chart-small">AP</text>
+            <text x="199" y="310" class="chart-small">Recall</text>
+            <text x="294" y="310" class="chart-small">P@20</text>
+            <text x="450" y="310" class="chart-small">AP</text>
+            <text x="544" y="310" class="chart-small">Recall</text>
+            <text x="639" y="310" class="chart-small">P@20</text>
+            <text x="20" y="348" class="chart-small">All panels use a 0-1 scale. Recall is measured at threshold 0.5; results are paired within each week's evaluation.</text>
+          </svg>
+          <figcaption id="cv-metrics-caption"><strong>Figure 4.</strong> W05's grouped CV shows the baseline's slightly higher AP and P@20 but lower recall than XGBoost. W07's grouped folds show the hybrid above XGBoost alone in mean AP, recall, and P@20. These are separate within-week comparisons; they do not establish that the hybrid beats the W04 baseline on the same folds.</figcaption>
+        </figure>
+        <p>The grouped holdout’s observed decline prevalence was 43.4%. At the default binary threshold, XGBoost recall was 0.983 while specificity was only 0.057; W07’s hybrid threshold similarly flagged almost every holdout row (recall 0.999, specificity 0.010). Use scores to rank work for review, not as yes/no decisions.</p>
+        <h3>EDA: position tier and subsequent decline</h3>
+        <p>In the pooled notebook EDA, next-month decline rates were higher in the positions 11–20 and 21–50 tiers than in the top-10 tiers. The deepest-position group was not monotonic and was small (n=349), so it should not be read as a stable ranking rule.</p>
+        <figure aria-labelledby="position-chart-caption">
+          <svg viewBox="0 0 760 300" role="img" aria-labelledby="position-title position-desc">
+            <title id="position-title">Observed future-decline rates by current search-position tier</title>
+            <desc id="position-desc">Rates are 28.3 percent for top three, 29.7 percent for positions four through ten, 39.8 percent for positions eleven through twenty, 60.6 percent for positions twenty-one through fifty, and 44.7 percent beyond fifty. The pooled base rate is 41.6 percent; the beyond-fifty group has 349 rows.</desc>
+            <text x="12" y="25" class="chart-title">Share with a greater-than-20% impression decline next month</text>
+            <text x="190" y="52" class="chart-small">0%</text><text x="390" y="52" class="chart-small">50%</text><text x="590" y="52" class="chart-small">100%</text>
+            <line x1="200" y1="59" x2="600" y2="59" class="bar-guide"/>
+            <line x1="366.4" y1="59" x2="366.4" y2="247" class="bar-base-line"/>
+            <text x="373" y="73" class="chart-small">Pooled rate 41.6%</text>
+            <text x="12" y="100" class="chart-label">Top 3 · n=3,929</text><rect x="200" y="82" width="113.2" height="23" rx="3" class="bar-model"/><text x="320" y="99" class="chart-label">28.3%</text>
+            <text x="12" y="137" class="chart-label">Positions 4–10 · n=16,153</text><rect x="200" y="119" width="118.8" height="23" rx="3" class="bar-model"/><text x="326" y="136" class="chart-label">29.7%</text>
+            <text x="12" y="174" class="chart-label">Positions 11–20 · n=10,707</text><rect x="200" y="156" width="159.4" height="23" rx="3" class="bar-model"/><text x="367" y="173" class="chart-label">39.8%</text>
+            <text x="12" y="211" class="chart-label">Positions 21–50 · n=13,881</text><rect x="200" y="193" width="242.3" height="23" rx="3" class="bar-model"/><text x="450" y="210" class="chart-label">60.6%</text>
+            <text x="12" y="248" class="chart-label">Beyond 50 · n=349</text><rect x="200" y="230" width="178.8" height="23" rx="3" class="bar-model"/><text x="387" y="247" class="chart-label">44.7%</text>
+            <text x="200" y="281" class="chart-small">Dashed line marks the pooled observed label rate, not a causal or risk-adjusted benchmark.</text>
+          </svg>
+          <figcaption id="position-chart-caption"><strong>Figure 2.</strong> The observed label rate rises through positions 21–50 and then falls in the small “beyond 50” group. This pooled pattern motivates review signals; it is not evidence that changing position causes a decline.</figcaption>
+        </figure>
+        <h3>Validation sensitivity and month-to-month variation</h3>
+        <div class="table-wrap">
+          <table>
+            <caption>Same XGBoost configuration, alternate split strategies reported in the validation-audit notebook</caption>
+            <thead><tr><th>Split</th><th>ROC-AUC</th><th>Average Precision</th><th>Precision@20</th><th>Interpretation</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Grouped by client</th><td class="metric">0.642</td><td class="metric">0.564</td><td class="metric">0.85</td><td>Primary holdout design for unseen-client transfer.</td></tr>
+              <tr><th scope="row">Random rows</th><td class="metric">0.852</td><td class="metric">0.798</td><td class="metric">1.00</td><td>Optimistic diagnostic; related client/page-month records may cross the split.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <figure aria-labelledby="monthly-chart-caption">
+          <svg viewBox="0 0 760 340" role="img" aria-labelledby="monthly-title monthly-desc">
+            <title id="monthly-title">Final-score Precision at 20 and base rate by holdout month</title>
+            <desc id="monthly-desc">June 2025: sample size 1, precision and base rate both 1.00. December 2025: n 2,791, precision 0.40, base rate 0.112. January 2026: n 3,677, precision 0.25, base rate 0.032. February 2026: n 3,912, precision 0.05, base rate 0.120. March 2026: n 4,450, precision 0.90, base rate 0.572. April 2026: n 5,782, precision 0.65, base rate 0.586. May 2026: n 6,313, precision 0.95, base rate 0.768.</desc>
+            <text x="12" y="25" class="chart-title">Holdout queue ranking vs each month's observed decline rate</text>
+            <text x="42" y="73" class="chart-small">1.0</text>
+            <text x="42" y="168" class="chart-small">0.5</text>
+            <text x="42" y="263" class="chart-small">0.0</text>
+            <line x1="84" y1="68" x2="720" y2="68" class="bar-guide"/>
+            <line x1="84" y1="163" x2="720" y2="163" class="bar-guide"/>
+            <line x1="84" y1="258" x2="720" y2="258" class="bar-guide"/>
+            <polyline points="100,68 203,182 306,210.5 409,248.5 512,87 615,134.5 718,77.5" fill="none" stroke="#176b87" stroke-width="3"/>
+            <polyline points="100,68 203,236.7 306,251.9 409,235.2 512,149.4 615,146.6 718,112.1" fill="none" stroke="#bc5b24" stroke-width="3" stroke-dasharray="7 5"/>
+            <g fill="#176b87">
+              <circle cx="100" cy="68" r="5"/><circle cx="203" cy="182" r="5"/><circle cx="306" cy="210.5" r="5"/>
+              <circle cx="409" cy="248.5" r="5"/><circle cx="512" cy="87" r="5"/><circle cx="615" cy="134.5" r="5"/><circle cx="718" cy="77.5" r="5"/>
+            </g>
+            <g fill="#bc5b24">
+              <circle cx="100" cy="68" r="5"/><circle cx="203" cy="236.7" r="5"/><circle cx="306" cy="251.9" r="5"/>
+              <circle cx="409" cy="235.2" r="5"/><circle cx="512" cy="149.4" r="5"/><circle cx="615" cy="146.6" r="5"/><circle cx="718" cy="112.1" r="5"/>
+            </g>
+            <text x="76" y="282" class="chart-small">2025-06</text><text x="179" y="282" class="chart-small">2025-12</text>
+            <text x="282" y="282" class="chart-small">2026-01</text><text x="385" y="282" class="chart-small">2026-02</text>
+            <text x="488" y="282" class="chart-small">2026-03</text><text x="591" y="282" class="chart-small">2026-04</text>
+            <text x="694" y="282" class="chart-small">2026-05</text>
+            <line x1="128" y1="318" x2="155" y2="318" stroke="#176b87" stroke-width="3"/>
+            <circle cx="141" cy="318" r="4" fill="#176b87"/><text x="163" y="322" class="chart-small">Precision@20</text>
+            <line x1="300" y1="318" x2="327" y2="318" stroke="#bc5b24" stroke-width="3" stroke-dasharray="7 5"/>
+            <circle cx="313" cy="318" r="4" fill="#bc5b24"/><text x="335" y="322" class="chart-small">Monthly base rate</text>
+          </svg>
+          <figcaption id="monthly-chart-caption"><strong>Figure 5.</strong> W07 final-score holdout ranking by month versus each month’s decline prevalence. The queue is above the base rate in five of seven months, below it in February 2026 (0.05 vs 0.12), and June 2025 contains only one row. This is a separate, mixed-month holdout diagnostic—not the nested-CV model-versus-rule result.</figcaption>
+        </figure>
+      </section>
+
+      <section id="limitations">
+        <p class="kicker">05 · What the evidence cannot establish</p>
+        <h2>Limitations &amp; honest framing</h2>
+        <ul>
+          <li><strong>No causal claim:</strong> the data are observational. A flagged page may decline for reasons unrelated to content edits; the results do not show that refreshing a page will prevent a decline.</li>
+          <li><strong>Limited validation scope:</strong> client grouping prevents client overlap in each fold, but the split is not chronological. Future-period generalization remains untested.</li>
+          <li><strong>Uneven panel:</strong> data coverage varies by client and content. The complete-window filter selects a narrower cohort, and a few large client groups can dominate row counts and metrics.</li>
+          <li><strong>Label is a proxy:</strong> a 20% relative impressions drop is not necessarily commercially important; seasonal patterns, small denominators, and measurement availability can change the label.</li>
+          <li><strong>Split-dependent comparison:</strong> XGBoost led the W05 single-holdout P@20 (0.85 vs 0.65 for the baseline), but the baseline led the five-fold mean (0.69 vs 0.59). W05 selected parameters using P@10 on that holdout, making the single-split result directional and potentially optimistic.</li>
+          <li><strong>W07's robustness is objective-dependent:</strong> recall, PR-AUC, and AP were higher on average across five folds and on the holdout, but holdout specificity was lower (0.010 vs 0.057) and P@20 was lower (0.70 vs 0.85). The result favors broad candidate capture in these evaluated samples, not guaranteed generalization or top-20 superiority.</li>
+          <li><strong>Batch-dependent score:</strong> W07 percentile position depends on the scoring batch, and the 0.35 binary threshold flags nearly all holdout rows. Scores should rank review work, not be compared across batches or treated as calibrated probabilities.</li>
+          <li><strong>Metadata timing:</strong> the notebook could not confirm that all content-dimension fields were available at every prediction date. Creation age also does not tell when a page was last updated.</li>
+          <li><strong>Queue concentration:</strong> the W07 top 20 covered 19 distinct pages but came from one held-out client; 15 rows were from March 2026. A pooled queue can over-allocate attention to one client or month.</li>
+        </ul>
+        <p>Accordingly, treat all results as observed, directional decision support for human review—not as an automated publishing decision, a forecast of search-engine behavior, or a claim about refresh impact.</p>
+      </section>
+
+      <section id="recommendations">
+        <p class="kicker">06 · Action playbook</p>
+        <h2>Ranked recommendations</h2>
+        <p>This list reproduces the W07 playbook's priority-ordered reason-code actions for its evaluated 26,926-row grouped holdout queue. It is an editor-triage playbook, not a list of future research or implementation tasks. Reason codes can overlap on a row; treat each action as a prompt to review, not as a verified cause.</p>
+        <ol class="ranked">
+          <li><strong>PRIORITIZE CONTENT REVIEW — <code>declining_with_demand</code>.</strong> The final score is at least 0.50 and current impressions are at least 500. This marks predicted risk with demand, not an observed decline.</li>
+          <li><strong>INVESTIGATE TRAFFIC — <code>high_risk_decline</code>.</strong> The final score is at least 0.70; inspect traffic context before deciding whether an editorial change is relevant.</li>
+          <li><strong>REFRESH CONTENT — <code>stale_but_visible</code>.</strong> The page has at least 500 impressions and content age is at least 180 days.</li>
+          <li><strong>RE-OPTIMIZE TARGET QUERY — <code>weak_position_visible</code>.</strong> The page has at least 500 impressions and average position is 30 or worse.</li>
+          <li><strong>CONTENT FIX — <code>low_engagement</code>.</strong> Engagement rate is below 30%; validate the measurement and page context first.</li>
+          <li><strong>SNIPPET FIX — <code>low_ctr</code>.</strong> CTR is below 0.5%; this reason code appeared on 21,053 of the 26,926 queue rows.</li>
+          <li><strong>MONITOR — <code>no_risk_flag</code>.</strong> None of the preceding reason codes applies; the W07 queue contained 11 such rows.</li>
+        </ol>
+        <p class="note">The playbook's confidence label counts reason codes: HIGH = 4 or more, MEDIUM = 2–3, LOW = 0–1. In W07, their observed decline rates were 0.503, 0.285, and 0.153, respectively, against a 0.434 holdout base rate. The label is a signal count, not a calibrated probability.</p>
+      </section>
+
+      <section id="reproducibility">
+        <p class="kicker">07 · Audit trail</p>
+        <h2>Reproducibility</h2>
+        <p>The paper’s methods and reported values trace to the saved internship notebooks and outputs. The warehouse is gated; access and data-use terms must be accepted before reproducing the source queries. Use a read-only token from a local environment/Colab secret—never place it in a notebook or repository. Derived datasets are not committed because the release rules prohibit publishing row-level data.</p>
+        <div class="table-wrap">
+          <table>
+            <caption>Source notebooks and supporting artifacts</caption>
+            <thead><tr><th>Artifact</th><th>What to inspect</th></tr></thead>
+            <tbody>
+              <tr><td><a data-repo-file="work/notebooks/capstone.ipynb" href="../work/notebooks/capstone.ipynb">Capstone notebook</a></td><td>This paper’s summary, evidence tables, checks, and handoff.</td></tr>
+              <tr><td><a data-repo-file="work/notebooks/w03_data_contract.ipynb" href="../work/notebooks/w03_data_contract.ipynb">Data contract</a></td><td>Warehouse table/count checks, aggregation windows, and leakage demonstration.</td></tr>
+              <tr><td><a data-repo-file="work/notebooks/w04_baseline_score.ipynb" href="../work/notebooks/w04_baseline_score.ipynb">Baseline and EDA</a></td><td>Monthly aggregation, pooled signal tables, rule definition, and EDA verdicts.</td></tr>
+              <tr><td><a data-repo-file="work/notebooks/w05_model.ipynb" href="../work/notebooks/w05_model.ipynb">Model comparison</a></td><td>Nested client-grouped cross-validation, tuning, and same-fold baseline comparison.</td></tr>
+              <tr><td><a data-repo-file="work/notebooks/w06_validation_audit.ipynb" href="../work/notebooks/w06_validation_audit.ipynb">Validation audit</a></td><td>Random-versus-grouped split comparison, leakage test, and claim rewrite.</td></tr>
+              <tr><td><a data-repo-file="work/notebooks/w07_action_playbook.ipynb" href="../work/notebooks/w07_action_playbook.ipynb">Action playbook</a></td><td>Ranked queue, reason codes, monitoring, and the monthly Precision@20 chart.</td></tr>
+              <tr><td><a data-repo-file="work/outputs/w07_playbook_metrics.json" href="../work/outputs/w07_playbook_metrics.json">W07 metrics JSON</a> · <a data-repo-file="work/outputs/w07_monthly_p20.png" href="../work/outputs/w07_monthly_p20.png">monthly chart</a></td><td>Saved aggregate metrics and chart used as a secondary holdout diagnostic.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>For a fresh run, install the repository requirements plus XGBoost and Jupyter, accept the warehouse data-use gate, provide the token through a secret/environment variable, then run the data-contract notebook before the modeling notebooks. Week 5 uses the derived <code>dataset.csv</code> in its runtime; do not commit that file. The primary XGBoost seed is 42, and the validation design is nested outer GroupKFold(5) / inner GroupKFold(4).</p>
+        <p><a data-repo-root href="../README.md">Open the source repository</a>. Links resolve to the repository that hosts this GitHub Pages site.</p>
+      </section>
+
+      <section id="acknowledgments">
+        <p class="kicker">08 · Data provenance</p>
+        <h2>Acknowledgments &amp; data credit</h2>
+        <div class="credit">
+          <p><strong>Built on the <a href="https://flyrank.ai/" target="_blank" rel="noopener noreferrer">FlyRank ML Internship dataset</a>.</strong></p>
+          <p>Thank you to the FlyRank team for providing an anonymized, real-world search-performance dataset and the learning materials that made this analysis possible.</p>
+        </div>
+      </section>
+      <footer>
+        <p>Analysis by Carli Tamba. Public page contains aggregate results only. The underlying data is gated and is not included in this repository output.</p>
+        <p>Design note: this page uses a conventional research-article reading order, an in-page contents list, readable result tables, figure captions with takeaways, and text alternatives for charts to support skimming and screen-reader access.</p>
+      </footer>
+    </main>
+  </div>
+  <script>
+    (() => {
+      const host = window.location.hostname;
+      const segments = window.location.pathname.split("/").filter(Boolean);
+      if (!host.endsWith(".github.io") || segments.length === 0) return;
+      const owner = host.slice(0, -".github.io".length);
+      const repo = segments[0];
+      const root = `https://github.com/${owner}/${repo}`;
+      document.querySelectorAll("[data-repo-file]").forEach((link) => {
+        link.href = `${root}/blob/main/${link.dataset.repoFile}`;
+      });
+      const repoLink = document.querySelector("[data-repo-root]");
+      if (repoLink) repoLink.href = root;
+    })();
+  </script>
+</body>
+</html>
