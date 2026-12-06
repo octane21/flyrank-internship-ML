@@ -1,0 +1,116 @@
+{
+  "reason_action": {
+    "stale_but_visible": "REFRESH CONTENT",
+    "low_ctr": "SNIPPET FIX",
+    "high_risk_decline": "INVESTIGATE TRAFFIC",
+    "declining_with_demand": "PRIORITIZE CONTENT REVIEW",
+    "weak_position_visible": "RE-OPTIMIZE TARGET QUERY",
+    "low_engagement": "CONTENT FIX",
+    "no_risk_flag": "MONITOR"
+  },
+  "queue_source": "queue (grouped hold-out)",
+  "queue_rows": 26926,
+  "queue_base_rate": 0.4339,
+  "queue_precision_at_k": {
+    "10": 0.2,
+    "20": 0.25,
+    "50": 0.34
+  },
+  "queue_model_only_p20": 0.85,
+  "cv_mean": {
+    "XGBoost": {
+      "test_ap": 0.5473,
+      "test_roc_auc": 0.5959,
+      "test_precision_at_20": 0.66,
+      "test_precision_at_50": 0.664
+    },
+    "final_score": {
+      "test_ap": 0.5717,
+      "test_roc_auc": 0.6285,
+      "test_precision_at_20": 0.71,
+      "test_precision_at_50": 0.68
+    }
+  },
+  "holdout": {
+    "XGBoost": {
+      "test_ap": 0.564,
+      "test_roc_auc": 0.6423,
+      "test_precision_at_20": 0.85,
+      "test_precision_at_50": 0.72
+    },
+    "final_score": {
+      "test_ap": 0.5889,
+      "test_roc_auc": 0.6635,
+      "test_precision_at_20": 0.7,
+      "test_precision_at_50": 0.74
+    }
+  },
+  "confidence_labels": {
+    "HIGH": {
+      "pages": 18903,
+      "decline_future": 0.5029360418981114,
+      "pred_decline": 1.0
+    },
+    "LOW": {
+      "pages": 805,
+      "decline_future": 0.15279503105590062,
+      "pred_decline": 0.8459627329192546
+    },
+    "MEDIUM": {
+      "pages": 7218,
+      "decline_future": 0.28456636187309503,
+      "pred_decline": 0.9939041285674702
+    }
+  },
+  "monthly": [
+    {
+      "month": "2025-06",
+      "n": 1,
+      "base_rate": 1.0,
+      "p_at_20": 1.0,
+      "lift_at_20": 0.0
+    },
+    {
+      "month": "2025-12",
+      "n": 2791,
+      "base_rate": 0.1121,
+      "p_at_20": 0.4,
+      "lift_at_20": 0.2879
+    },
+    {
+      "month": "2026-01",
+      "n": 3677,
+      "base_rate": 0.0318,
+      "p_at_20": 0.25,
+      "lift_at_20": 0.2182
+    },
+    {
+      "month": "2026-02",
+      "n": 3912,
+      "base_rate": 0.1201,
+      "p_at_20": 0.05,
+      "lift_at_20": -0.0701
+    },
+    {
+      "month": "2026-03",
+      "n": 4450,
+      "base_rate": 0.5717,
+      "p_at_20": 0.9,
+      "lift_at_20": 0.3283
+    },
+    {
+      "month": "2026-04",
+      "n": 5782,
+      "base_rate": 0.5863,
+      "p_at_20": 0.65,
+      "lift_at_20": 0.0637
+    },
+    {
+      "month": "2026-05",
+      "n": 6313,
+      "base_rate": 0.7681,
+      "p_at_20": 0.95,
+      "lift_at_20": 0.1819
+    }
+  ]
+}
